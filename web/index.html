@@ -3,171 +3,278 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<meta name="theme-color" content="#f4f1e8" />
+<meta name="theme-color" content="#f3efe4" />
 <title>Agent Hub · 一个群聊，所有 AI</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f4f1e8'/%3E%3Crect x='6' y='6' width='20' height='20' fill='none' stroke='%231b1916' stroke-width='2.6'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%23a8381c'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f3efe4'/%3E%3Crect x='5' y='5' width='22' height='22' fill='none' stroke='%23191712' stroke-width='2.4'/%3E%3Crect x='12.5' y='12.5' width='7' height='7' fill='%23a5341a'/%3E%3C/svg%3E" />
 <style>
   :root{
-    --paper:#f4f1e8; --paper-2:#faf8f1; --paper-3:#efeade;
-    --ink:#1b1916; --ink-2:#5e574b; --ink-3:#8b8375;
-    --line:#dad3c4; --line-2:#c3baa7;
-    --red:#a8381c; --green:#3d6b4c;
+    --paper:#f3efe4; --paper-2:#fbf8f0; --paper-3:#e9e3d2; --paper-4:#e0d9c6;
+    --ink:#191712; --ink-2:#4d473c; --ink-3:#877e6d;
+    --line:#d5cdb9; --line-2:#bbb19a;
+    --red:#a5341a; --blue:#233a5e; --green:#37603f;
+    --serif:"Songti SC","STSong","Source Han Serif SC",Georgia,serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
-  body{background:var(--paper);color:var(--ink);display:flex;flex-direction:column;
-    overflow:hidden;font-family:-apple-system,"PingFang SC","Hiragino Sans GB",
-    "Microsoft YaHei",sans-serif;font-size:14.5px;-webkit-font-smoothing:antialiased}
+  ::selection{background:rgba(165,52,26,.18)}
+  body{
+    background:var(--paper);color:var(--ink);display:flex;flex-direction:column;
+    overflow:hidden;font-size:15px;line-height:1.75;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",
+      "Microsoft YaHei",sans-serif;
+    font-feature-settings:"palt" 1;
+    -webkit-font-smoothing:antialiased;
+  }
 
-  header{padding:13px 20px 11px;display:flex;align-items:baseline;gap:9px;flex:none;
-    background:var(--paper-2);border-bottom:1px solid var(--line)}
-  header .mark{width:9px;height:9px;background:var(--ink);flex:none;
-    transform:translateY(-1px)}
-  header h1{font-family:"Songti SC","STSong",Georgia,serif;font-size:17px;
-    font-weight:700;letter-spacing:.6px}
-  header .sub{font-size:11.5px;color:var(--ink-3);letter-spacing:.4px}
-  header .st{margin-left:auto;font-size:11px;color:var(--ink-3);letter-spacing:1px;
-    font-family:ui-monospace,Menlo,monospace}
-  header .st b{color:var(--ink);font-weight:700}
+  /* ── 页眉 ───────────────────────────────── */
+  header{
+    padding:15px 26px 13px;display:flex;align-items:center;gap:11px;flex:none;
+    background:var(--paper-2);
+  }
+  header .mark{width:10px;height:10px;background:var(--ink);flex:none;
+    position:relative;top:-1px}
+  header h1{
+    font-family:var(--serif);font-size:19px;font-weight:700;
+    letter-spacing:1.2px;white-space:nowrap;
+  }
+  header .rule{flex:1;height:1px;background:var(--line);margin:0 4px}
+  header .sub{font-size:11.5px;color:var(--ink-3);letter-spacing:1.6px;
+    white-space:nowrap}
+  header .st{
+    font-family:var(--mono);font-size:11px;color:var(--ink-3);
+    letter-spacing:1px;white-space:nowrap;padding-left:12px;
+    border-left:1px solid var(--line);
+  }
+  header .st b{color:var(--red);font-weight:600}
 
-  #modes{display:flex;gap:26px;padding:0 20px;background:var(--paper-2);flex:none;
-    border-bottom:1px solid var(--line)}
-  .mtab{padding:11px 1px 9px;font-size:13px;color:var(--ink-3);cursor:pointer;
-    border-bottom:2px solid transparent;margin-bottom:-1px;letter-spacing:.6px;
-    transition:color .12s,border-color .12s}
+  /* ── 模式：下划线制 ───────────────────────── */
+  #modes{
+    display:flex;gap:30px;padding:0 26px;background:var(--paper-2);flex:none;
+  }
+  .mtab{
+    padding:0 2px 9px;font-size:13.5px;color:var(--ink-3);cursor:pointer;
+    letter-spacing:1.4px;border-bottom:2px solid transparent;transition:.14s;
+    position:relative;top:1px;
+  }
   .mtab.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
-  .mtab:hover{color:var(--ink-2)}
+  .mtab:hover:not(.on){color:var(--ink-2)}
+  #modes .hair{flex:1}
+  #rule{height:2px;background:var(--ink);flex:none;margin-top:3px}
 
-  #who{display:flex;gap:8px;padding:11px 20px;overflow-x:auto;flex:none;
-    background:var(--paper);border-bottom:1px solid var(--line);align-items:center}
+  /* ── 成员条 ─────────────────────────────── */
+  #who{
+    display:flex;gap:7px;padding:12px 26px;overflow-x:auto;flex:none;
+    align-items:center;background:var(--paper);border-bottom:1px solid var(--line);
+  }
   #who::-webkit-scrollbar{height:0}
-  .chip{position:relative;padding:5px 10px 5px 19px;font-size:12px;white-space:nowrap;
+  .who-lbl{
+    font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:2px;
+    flex:none;padding-right:5px;
+  }
+  .chip{
+    position:relative;padding:5px 11px 5px 20px;font-size:12.5px;white-space:nowrap;
     cursor:pointer;flex:none;border:1px solid var(--line-2);border-radius:2px;
-    color:var(--ink-2);background:var(--paper-2);letter-spacing:.3px;
-    transition:background .12s,color .12s,border-color .12s}
-  .chip::before{content:"";position:absolute;left:8px;top:50%;margin-top:-2.5px;
-    width:5px;height:5px;border-radius:50%;background:var(--c,#b0a89a)}
+    color:var(--ink-2);background:var(--paper-2);letter-spacing:.4px;
+    transition:background .13s,color .13s,border-color .13s,transform .1s;
+  }
+  .chip::before{
+    content:"";position:absolute;left:9px;top:50%;margin-top:-2.5px;
+    width:5px;height:5px;border-radius:50%;background:var(--c,#b0a89a);
+  }
   .chip:hover{border-color:var(--ink-3);color:var(--ink)}
-  .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
-  .chip.on::before{background:var(--paper)}
-  .chip.host::after{content:"主持";margin-left:6px;font-size:9.5px;opacity:.55;
-    letter-spacing:1px}
-  .chip.all{padding-left:10px;border-style:dashed}
+  .chip:active{transform:translateY(1px)}
+  .chip.on{background:var(--ink);color:var(--paper-2);border-color:var(--ink);font-weight:600}
+  .chip.on::before{background:var(--paper-2)}
+  .chip.host::after{
+    content:"主持";margin-left:7px;font-size:9.5px;letter-spacing:1.5px;
+    color:#e8a08c;
+  }
+  .chip.all{padding-left:11px;border-style:dashed;color:var(--ink-3)}
   .chip.all::before{display:none}
-  .who-lbl{font-size:10.5px;color:var(--ink-3);flex:none;letter-spacing:2px;
-    padding-right:3px;font-family:ui-monospace,Menlo,monospace}
 
-  #log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:18px;
-    scrollbar-color:var(--line-2) transparent}
-  #log::-webkit-scrollbar{width:9px}
-  #log::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:0}
+  /* ── 正文 ───────────────────────────────── */
+  #log{
+    flex:1;overflow-y:auto;padding:26px 26px 34px;
+    display:flex;flex-direction:column;gap:20px;
+    scrollbar-color:var(--line-2) transparent;scrollbar-width:thin;
+  }
+  #log::-webkit-scrollbar{width:10px}
+  #log::-webkit-scrollbar-thumb{background:var(--line-2)}
+  #log::-webkit-scrollbar-track{background:transparent}
+  /* flex 列会把子元素压扁 —— 全部禁止收缩 */
+  #log > *{flex:0 0 auto;width:100%;max-width:860px;margin:0 auto}
 
-  /* flex 列会把子元素压扁，卡片只剩一条线 —— 全部禁止收缩 */
-  #log > *{flex:0 0 auto}
-  .day{align-self:stretch;display:flex;align-items:center;gap:14px;
-    font-size:11.5px;color:var(--ink-3);letter-spacing:.6px;line-height:1.5}
+  .day{
+    display:flex;align-items:center;gap:16px;font-size:11.5px;color:var(--ink-3);
+    letter-spacing:1.4px;padding:6px 0;
+  }
   .day::before,.day::after{content:"";height:1px;background:var(--line);flex:1}
 
-  .msg{max-width:100%;padding-left:13px;border-left:2px solid var(--c,var(--line-2))}
-  .msg .av{display:none}
+  /* 旁注布局：左边名字时间，右边内容 */
+  .msg{display:grid;grid-template-columns:92px 1fr;gap:22px;align-items:start}
+  .side{text-align:right;padding-top:2px;min-width:0}
+  .side .nm{
+    font-size:12.5px;font-weight:600;letter-spacing:.3px;color:var(--ink);
+    display:flex;align-items:baseline;justify-content:flex-end;gap:6px;
+  }
+  .side .nm i{
+    width:6px;height:6px;border-radius:50%;background:var(--c,#b0a89a);
+    flex:none;position:relative;top:-1px;
+  }
+  .side .tm{
+    display:block;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);
+    letter-spacing:.6px;margin-top:4px;
+  }
   .body{min-width:0}
-  .meta{font-size:11.5px;margin-bottom:5px;display:flex;gap:9px;align-items:baseline;
-    letter-spacing:.3px}
-  .meta b{font-weight:700;font-size:12.5px}
-  .meta .tm{color:var(--ink-3);font-family:ui-monospace,Menlo,monospace;font-size:11px}
-  .bubble{font-size:14.5px;line-height:1.75;word-break:break-word;
-    background:var(--paper-2);border:1px solid var(--line);border-radius:2px;
-    padding:12px 15px;white-space:normal}
-  .msg.me{border-left:none;padding-left:0;padding-right:0;align-self:flex-end;
-    max-width:82%;text-align:right}
-  .msg.me .meta{justify-content:flex-end}
-  .msg.me .bubble{background:var(--ink);color:var(--paper);border-color:var(--ink);
-    white-space:pre-wrap;text-align:left;display:inline-block;max-width:100%}
-  .bubble.err{background:#f6e9e5;border-color:#ddb8ac;color:#7d2a12;white-space:pre-wrap}
-  .bubble.think{color:var(--ink-3);font-style:italic;border-style:dashed}
-  .bubble.sum{background:var(--paper-2);border-left:3px solid var(--red)}
-  .bubble .dots::after{content:"…";animation:blink 1.2s infinite}
-  @keyframes blink{50%{opacity:.25}}
 
-  .bubble pre{background:var(--paper-3);border:1px solid var(--line);border-radius:2px;
-    padding:11px 13px;margin:9px 0;overflow-x:auto;font-size:12.5px;line-height:1.6;
-    white-space:pre;font-family:ui-monospace,Menlo,monospace}
-  .bubble code{background:var(--paper-3);border-radius:2px;padding:1px 5px;font-size:12.5px;
-    font-family:ui-monospace,Menlo,monospace}
-  .bubble pre code{background:none;padding:0}
-  .bubble .h{display:block;font-family:"Songti SC","STSong",Georgia,serif;
-    font-size:15px;font-weight:700;margin:13px 0 4px;letter-spacing:.3px;
-    padding-bottom:3px;border-bottom:1px solid var(--line)}
-  .bubble b{font-weight:700}
-  .bubble table{border-collapse:collapse;margin:10px 0;font-size:12.5px;width:100%}
-  .bubble th,.bubble td{border:1px solid var(--line);padding:6px 10px;
-    text-align:left;vertical-align:top}
-  .bubble th{background:var(--paper-3);font-weight:700;letter-spacing:.3px}
-  .bubble tr:nth-child(even) td{background:#f7f4ec}
+  .bubble{
+    font-size:15px;line-height:1.78;color:var(--ink);word-break:break-word;
+    padding-left:16px;border-left:2px solid var(--line);
+    white-space:normal;
+  }
+  .msg.me .bubble{
+    background:var(--paper-2);border:1px solid var(--line);
+    border-left:3px solid var(--red);border-radius:2px;
+    padding:12px 16px;white-space:pre-wrap;
+  }
+  .bubble.err{
+    background:#f7eae4;border:1px solid #d9b7a8;border-left:3px solid var(--red);
+    border-radius:2px;padding:11px 15px;color:#75260f;white-space:pre-wrap;
+    font-size:14px;
+  }
+  .bubble.think{color:var(--ink-3);font-style:italic}
+  .bubble.sum{border-left:2px solid var(--red);padding-left:17px}
+  .bubble .dots::after{content:"…";animation:blink 1.3s infinite}
+  @keyframes blink{50%{opacity:.22}}
 
-  /* 主持模式 */
-  .plan{background:var(--paper-2);border:1px solid var(--line);border-top:2px solid var(--ink);
-    padding:12px 15px;font-size:13px;color:var(--ink-2);line-height:1.7}
-  .plan b{color:var(--ink);font-family:ui-monospace,Menlo,monospace;font-size:11px;
-    letter-spacing:1.5px;display:block;margin-bottom:4px;font-weight:600}
+  /* markdown 排版 */
+  .bubble pre,.to pre{
+    background:var(--paper-3);border:1px solid var(--line);border-radius:2px;
+    padding:11px 14px;margin:10px 0;overflow-x:auto;font-size:12.5px;line-height:1.65;
+    white-space:pre;font-family:var(--mono);
+  }
+  .bubble code,.to code{
+    background:var(--paper-3);border-radius:2px;padding:1px 5px;font-size:.87em;
+    font-family:var(--mono);
+  }
+  .bubble pre code,.to pre code{background:none;padding:0;font-size:12.5px}
+  .bubble .h,.to .h{
+    display:block;font-family:var(--serif);font-size:15.5px;font-weight:700;
+    margin:13px 0 1px;letter-spacing:.6px;color:var(--ink);
+  }
+  .bubble b,.to b{font-weight:700}
+  .bubble .gap,.to .gap{display:block;height:9px}
+  .bubble .bul,.to .bul{color:var(--ink-3);padding-right:6px;font-weight:700}
+  .bubble table,.to table{
+    border-collapse:collapse;margin:11px 0;font-size:13px;width:100%;
+  }
+  .bubble th,.bubble td,.to th,.to td{
+    border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top;
+  }
+  .bubble th,.to th{background:var(--paper-3);font-weight:600;letter-spacing:.3px}
+  .bubble tr:nth-child(even) td,.to tr:nth-child(even) td{background:#f7f4ea}
+  .bubble a,.to a{color:var(--blue)}
 
-  .task{border:1px solid var(--line);background:var(--paper-2);border-left-width:3px}
-  .task.wait{border-left-color:var(--line-2)}
+  /* ── 主持模式 ───────────────────────────── */
+  .plan{
+    background:var(--paper-2);border:1px solid var(--line);border-top:2px solid var(--ink);
+    padding:13px 17px;font-size:13.5px;color:var(--ink-2);line-height:1.75;
+  }
+  .plan b{
+    display:block;font-family:var(--mono);font-size:10px;letter-spacing:2.2px;
+    color:var(--ink-3);font-weight:500;margin-bottom:5px;
+  }
+
+  .task{
+    border:1px solid var(--line);background:var(--paper-2);border-radius:2px;
+    border-left-width:3px;border-left-color:var(--line-2);overflow:hidden;
+  }
   .task.run{border-left-color:var(--red)}
   .task.done{border-left-color:var(--green)}
-  .task.failed{border-left-color:#8a2f18;background:#f7ece8}
-  .task .th{display:flex;align-items:center;gap:9px;padding:10px 13px;font-size:13px;
-    cursor:pointer;user-select:none}
-  .task .th .dot{width:6px;height:6px;flex:none;background:var(--line-2)}
-  .task.run .th .dot{background:var(--red);animation:blink 1s infinite}
-  .task.done .th .dot{background:var(--green)}
-  .task.failed .th .dot{background:#8a2f18}
-  .task .th .who{font-weight:700;letter-spacing:.3px}
-  .task .th .who i{display:inline-block;width:6px;height:6px;margin-right:6px;
-    transform:translateY(-1px)}
-  .task .th .dep{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;
-    color:var(--ink-3);letter-spacing:.5px}
-  .task .th .st{margin-left:auto;font-size:10.5px;color:var(--ink-3);
-    letter-spacing:1px;font-family:ui-monospace,Menlo,monospace}
-  .task.done .th .st{color:var(--green)}
-  .task.run .th .st{color:var(--red)}
-  .task .tb{padding:0 13px 13px;font-size:13.5px;line-height:1.75;color:var(--ink);
-    word-break:break-word;display:none;max-height:520px;overflow:auto}
-  .task .tb .to pre{margin:9px 0;background:var(--paper-3);border:1px solid var(--line);
-    padding:10px 12px;border-radius:2px;overflow-x:auto;font-size:12.5px;line-height:1.6;
-    white-space:pre;font-family:ui-monospace,Menlo,monospace}
-  .task .tb .to .h{display:block;font-family:"Songti SC","STSong",Georgia,serif;
-    font-size:14.5px;font-weight:700;margin:12px 0 3px;letter-spacing:.3px}
-  .task .tb .to table{border-collapse:collapse;margin:9px 0;font-size:12.5px;width:100%}
-  .task .tb .to th,.task .tb .to td{border:1px solid var(--line);padding:5px 9px;
-    text-align:left;vertical-align:top}
-  .task .tb .to th{background:var(--paper-3);font-weight:700}
-  .task .tb .to code{background:var(--paper-3);padding:1px 5px;border-radius:2px;
-    font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
-  .task .tb .to pre code{background:none;padding:0}
-  .task.open .tb{display:block}
-  .task .tb .tk{color:var(--ink-3);font-size:12px;margin-bottom:11px;padding-left:10px;
-    border-left:2px solid var(--line-2);line-height:1.65;max-height:88px;overflow:hidden;
-    white-space:pre-wrap;position:relative;display:-webkit-box;
-    -webkit-line-clamp:4;-webkit-box-orient:vertical}
-  .arrow{color:var(--ink-3);font-size:9px;transition:transform .15s;flex:none}
+  .task.failed{border-left-color:#8a2810;background:#f8ece7}
+  .task .th{
+    display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;
+    padding:12px 15px;cursor:pointer;user-select:none;
+  }
+  .task .th .no{
+    font-family:var(--mono);font-size:13px;color:var(--ink-3);letter-spacing:.5px;
+    font-weight:500;
+  }
+  .task.done .th .no{color:var(--green)}
+  .task.run .th .no{color:var(--red);animation:blink 1.1s infinite}
+  .task .th .mid{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .task .th .who{font-size:13.5px;font-weight:600;letter-spacing:.3px}
+  .task .th .dep{
+    font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.6px;
+  }
+  .task .th .right{
+    display:flex;align-items:center;gap:12px;font-family:var(--mono);
+    font-size:10.5px;color:var(--ink-3);letter-spacing:.8px;
+  }
+  .task.done .th .right .stt{color:var(--green)}
+  .task.run .th .right .stt{color:var(--red)}
+  .arrow{font-size:9px;transition:transform .16s;display:inline-block;color:var(--ink-3)}
   .task.open .arrow{transform:rotate(90deg)}
 
-  footer{padding:12px 20px calc(12px + env(safe-area-inset-bottom));
-    background:var(--paper-2);border-top:1px solid var(--line);flex:none}
-  .row1{display:flex;gap:10px;align-items:flex-end}
-  #input{flex:1;padding:11px 13px;border:1px solid var(--line-2);background:var(--paper);
-    color:var(--ink);font-size:14.5px;outline:none;resize:none;max-height:130px;
-    font-family:inherit;line-height:1.55;border-radius:2px}
-  #input:focus{border-color:var(--ink);background:var(--paper-2)}
+  .task .tb{
+    display:none;padding:0 15px 16px;font-size:14px;line-height:1.78;color:var(--ink);
+    word-break:break-word;max-height:540px;overflow:auto;
+    scrollbar-color:var(--line-2) transparent;
+  }
+  .task.open .tb{display:block}
+  .task .tb .tk{
+    color:var(--ink-3);font-size:12px;line-height:1.7;padding-left:11px;
+    border-left:2px solid var(--line-2);margin:0 0 13px;
+    max-height:76px;overflow:hidden;white-space:pre-wrap;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+  }
+  .task .tb .to{padding-left:11px}
+
+  /* ── 输入 ───────────────────────────────── */
+  footer{
+    flex:none;background:var(--paper-2);
+    padding:14px 26px calc(14px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);
+  }
+  .row1{display:flex;gap:12px;align-items:flex-end;max-width:860px;margin:0 auto}
+  #input{
+    flex:1;padding:10px 2px;border:none;border-bottom:2px solid var(--line-2);
+    background:transparent;color:var(--ink);font-size:15px;outline:none;resize:none;
+    max-height:132px;font-family:inherit;line-height:1.6;transition:border-color .15s;
+  }
+  #input:focus{border-bottom-color:var(--ink)}
   #input::placeholder{color:var(--ink-3)}
-  #send{width:46px;height:46px;border:1px solid var(--ink);cursor:pointer;flex:none;
-    background:var(--ink);color:var(--paper);font-size:15px;border-radius:2px;
-    transition:background .12s,color .12s}
-  #send:hover:not(:disabled){background:var(--paper-2);color:var(--ink)}
-  #send:disabled{background:var(--line);border-color:var(--line);color:var(--paper-2);
+  #send{
+    width:44px;height:38px;border:1px solid var(--ink);cursor:pointer;flex:none;
+    background:var(--ink);color:var(--paper-2);font-size:14px;border-radius:2px;
+    letter-spacing:1px;transition:background .13s,color .13s;font-family:var(--mono);
+  }
+  #send:hover:not(:disabled){background:transparent;color:var(--ink)}
+  #send:disabled{background:transparent;border-color:var(--line-2);color:var(--line-2);
     cursor:default}
-  .tip{font-size:11px;color:var(--ink-3);padding:7px 2px 0;letter-spacing:.3px}
+  .tip{
+    font-size:11px;color:var(--ink-3);padding:9px 2px 0;letter-spacing:.6px;
+    max-width:860px;margin:0 auto;text-align:right;
+  }
+
+  /* ── 窄屏 ───────────────────────────────── */
+  @media (max-width:680px){
+    header{padding:12px 16px 10px;gap:8px}
+    header h1{font-size:16px;letter-spacing:.6px}
+    header .sub{display:none}
+    #modes{padding:0 16px;gap:24px}
+    #who{padding:10px 16px}
+    #log{padding:18px 16px 26px;gap:16px}
+    .msg{grid-template-columns:1fr;gap:6px}
+    .side{text-align:left;display:flex;align-items:baseline;gap:8px}
+    .side .nm{justify-content:flex-start}
+    .side .tm{margin-top:0}
+    .bubble{padding-left:13px}
+    footer{padding:11px 16px calc(11px + env(safe-area-inset-bottom))}
+    .task .th{grid-template-columns:30px 1fr auto;gap:9px;padding:11px 12px}
+    .task .th .right{gap:8px}
+  }
 </style>
 </head>
 <body>
@@ -175,6 +282,7 @@
 <header>
   <div class="mark"></div>
   <h1>Agent Hub</h1>
+  <div class="rule"></div>
   <span class="sub">一个群聊，所有 AI</span>
   <div class="st"><b id="cnt">0</b> 可用</div>
 </header>
@@ -183,6 +291,7 @@
   <div class="mtab on" data-m="chat">群聊</div>
   <div class="mtab" data-m="host">主持</div>
 </div>
+<div id="rule"></div>
 
 <div id="who"></div>
 <div id="log"></div>
@@ -199,9 +308,9 @@
 let AGENTS = {};
 let ONLINE = [];
 let PICKED = new Set();
-let MODE = "chat";        // chat | host
+let MODE = "chat";
 let HOST = "";
-let HIST = JSON.parse(localStorage.getItem("hub_hist_v2") || "[]");
+let HIST = JSON.parse(localStorage.getItem("hub_hist_v3") || "[]");
 let polling = null;
 
 const logEl = document.getElementById("log");
@@ -212,10 +321,10 @@ const tipEl = document.getElementById("tip");
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
 function renderMD(raw) {
   let t = esc(raw);
   const blocks = [];
-  // 先抽出代码块，避免里面的符号被当成 markdown
   t = t.replace(/```[\w-]*\n?([\s\S]*?)```/g, (m, code) => {
     blocks.push(code.replace(/\n$/, ""));
     return "\u0000B" + (blocks.length - 1) + "\u0000";
@@ -224,7 +333,6 @@ function renderMD(raw) {
   t = t.replace(/(<span class="h">[^<]*<\/span>)\n/g, "$1");
   t = t.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
   t = t.replace(/`([^`\n]+)`/g, "<code>$1</code>");
-  // 表格：连续的 | 行
   const cell = r => r.trim().replace(/^\||\|$/g, "").split("|").map(x => x.trim());
   const isRow = l => /^\s*\|.*\|\s*$/.test(l);
   const isSep = l => /^\s*\|[\s:|-]+\|\s*$/.test(l);
@@ -234,22 +342,32 @@ function renderMD(raw) {
       const head = cell(lines[i]);
       let j = i + 2; const rows = [];
       while (j < lines.length && isRow(lines[j])) { rows.push(cell(lines[j])); j++; }
-      let html = '<table><thead><tr>' + head.map(h => '<th>' + h + '</th>').join("") + '</tr></thead><tbody>';
+      let html = '<table><thead><tr>' + head.map(h => "<th>" + h + "</th>").join("") +
+                 '</tr></thead><tbody>';
       rows.forEach(r => {
-        html += '<tr>' + head.map((_, k) => '<td>' + (r[k] == null ? "" : r[k]) + '</td>').join("") + '</tr>';
+        html += "<tr>" + head.map((_, k) => "<td>" + (r[k] == null ? "" : r[k]) +
+                "</td>").join("") + "</tr>";
       });
-      out.push(html + '</tbody></table>'); i = j - 1;
+      out.push(html + "</tbody></table>"); i = j - 1;
     } else out.push(lines[i]);
   }
   t = out.join("\n");
+  // 段间空行：不要变出一整行空白，压成固定间距
+  t = t.replace(/\n{2,}/g, "\u0000G\u0000");
+  // 列表符号
+  t = t.replace(/^[-*]\s+/gm, "\u0000L\u0000");
   t = t.replace(/\n/g, "<br>");
+  t = t.replace(/\u0000G\u0000/g, '<span class="gap"></span>');
+  t = t.replace(/\u0000L\u0000/g, '<span class="bul">·</span> ');
   t = t.replace(/\u0000B(\d+)\u0000/g,
-    (m, i) => '<pre><code>' + blocks[+i] + '</code></pre>');
+    (m, i) => "<pre><code>" + blocks[+i] + "</code></pre>");
   return t;
 }
+
 const hhmm = ts => { const d = new Date(ts);
-  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
-const atBottom = () => logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 80;
+  return String(d.getHours()).padStart(2, "0") + ":" +
+         String(d.getMinutes()).padStart(2, "0"); };
+const atBottom = () => logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 90;
 const toBottom = () => { logEl.scrollTop = logEl.scrollHeight; };
 
 async function boot() {
@@ -263,14 +381,15 @@ async function boot() {
   renderLog();
 }
 
-/* ---------------- 成员条 ---------------- */
+/* ── 成员条 ── */
 function renderWho() {
   whoEl.innerHTML = "";
-  const lbl = document.createElement("div");
-  lbl.className = "who-lbl";
-  lbl.textContent = MODE === "host" ? "主持人" : "";
-  if (MODE === "host") whoEl.appendChild(lbl);
-
+  if (MODE === "host") {
+    const lbl = document.createElement("div");
+    lbl.className = "who-lbl";
+    lbl.textContent = "主持";
+    whoEl.appendChild(lbl);
+  }
   ONLINE.forEach(k => {
     const a = AGENTS[k];
     const el = document.createElement("div");
@@ -285,10 +404,10 @@ function renderWho() {
     };
     whoEl.appendChild(el);
   });
-
   if (MODE === "chat") {
     const all = document.createElement("div");
-    all.className = "chip all" + (PICKED.size === ONLINE.length && ONLINE.length > 1 ? " on" : "");
+    all.className = "chip all" +
+      (PICKED.size === ONLINE.length && ONLINE.length > 1 ? " on" : "");
     all.textContent = "所有人";
     all.onclick = () => {
       if (PICKED.size === ONLINE.length) PICKED.clear();
@@ -299,33 +418,45 @@ function renderWho() {
   }
 }
 
-/* ---------------- 消息气泡 ---------------- */
+/* ── 一条消息 ── */
 function bubble(msg) {
   const mine = msg.who === "我";
+  const a = AGENTS[msg.agent] || { label: msg.who || "?", color: "#b0a89a" };
   const wrap = document.createElement("div");
   wrap.className = "msg" + (mine ? " me" : "");
-  const a = AGENTS[msg.agent] || { label: msg.who || "?", color: "#7f8ba0" };
-  wrap.style.setProperty("--c", mine ? "#1b1916" : (a.color || "#c3baa7"));
-  const av = document.createElement("div");
-  av.className = "av";
+  wrap.style.setProperty("--c", mine ? "#a5341a" : (a.color || "#b0a89a"));
+
+  const side = document.createElement("div");
+  side.className = "side";
+  const nm = document.createElement("div");
+  nm.className = "nm";
+  if (!mine) {
+    const dot = document.createElement("i");
+    nm.appendChild(dot);
+  }
+  nm.appendChild(document.createTextNode(mine ? "我" : (a.label || "?")));
+  const tm = document.createElement("span");
+  tm.className = "tm";
+  tm.textContent = hhmm(msg.t || Date.now()) +
+    (msg.ms ? " · " + (msg.ms / 1000).toFixed(1) + "s" : "");
+  side.appendChild(nm); side.appendChild(tm);
+
   const body = document.createElement("div");
   body.className = "body";
-  const ms = msg.ms ? ` · ${(msg.ms / 1000).toFixed(1)}s` : "";
-  body.innerHTML = `<div class="meta"><b>${esc(a.label || msg.who)}</b>
-    <span class="tm">${hhmm(msg.t || Date.now())}${ms}</span></div>`;
   const b = document.createElement("div");
   b.className = "bubble" + (msg.error ? " err" : "") + (msg.sum ? " sum" : "");
   if (msg.error) b.textContent = "出错：" + msg.error;
   else if (mine) b.textContent = msg.text;
   else b.innerHTML = renderMD(msg.text || "（没有返回内容）");
   body.appendChild(b);
-  wrap.appendChild(av); wrap.appendChild(body);
-  return { wrap, b };
+
+  wrap.appendChild(side); wrap.appendChild(body);
+  return { wrap, b, side };
 }
 
 function saveHist() {
   if (HIST.length > 200) HIST = HIST.slice(-200);
-  localStorage.setItem("hub_hist_v2", JSON.stringify(HIST));
+  localStorage.setItem("hub_hist_v3", JSON.stringify(HIST));
 }
 
 function renderLog() {
@@ -343,7 +474,7 @@ function renderLog() {
   toBottom();
 }
 
-/* ---------------- 模式切换 ---------------- */
+/* ── 模式切换 ── */
 document.querySelectorAll(".mtab").forEach(t => {
   t.onclick = () => {
     document.querySelectorAll(".mtab").forEach(x => x.classList.remove("on"));
@@ -360,7 +491,7 @@ document.querySelectorAll(".mtab").forEach(t => {
   };
 });
 
-/* ---------------- 发送 ---------------- */
+/* ── 发送 ── */
 async function send() {
   const text = inputEl.value.trim();
   if (!text) return;
@@ -378,11 +509,11 @@ async function send() {
   const targets = [...PICKED];
   const history = HIST.slice(-7, -1).map(m => ({ who: m.who, text: m.text }));
   const pending = targets.map(k => {
-    const { wrap, b } = bubble({ who: AGENTS[k].label, agent: k, text: "" });
+    const { wrap, b, side } = bubble({ who: AGENTS[k].label, agent: k, text: "" });
     b.classList.add("think");
     b.innerHTML = '<span class="dots">思考中</span>';
     logEl.appendChild(wrap);
-    return { k, wrap, b };
+    return { k, wrap, b, side };
   });
   toBottom();
 
@@ -395,10 +526,15 @@ async function send() {
       });
       const d = await r.json();
       slot.b.classList.remove("think");
-      if (d.error) { slot.b.classList.add("err"); slot.b.textContent = "出错：" + d.error; }
-      else { slot.b.textContent = d.reply || "（它没有返回内容）"; }
-      const meta = slot.wrap.querySelector(".tm");
-      if (meta && d.ms) meta.textContent = `${hhmm(Date.now())} · ${(d.ms / 1000).toFixed(1)}s`;
+      if (d.error) {
+        slot.b.classList.add("err");
+        slot.b.textContent = "出错：" + d.error;
+      } else {
+        slot.b.innerHTML = renderMD(d.reply || "（它没有返回内容）");
+      }
+      const tm = slot.side.querySelector(".tm");
+      if (tm && d.ms) tm.textContent = hhmm(Date.now()) +
+        " · " + (d.ms / 1000).toFixed(1) + "s";
       HIST.push({ who: AGENTS[k].label, agent: k, text: d.reply || "",
                   error: d.error, ms: d.ms, t: Date.now() });
       saveHist();
@@ -411,18 +547,24 @@ async function send() {
   toBottom();
 }
 
-/* ---------------- 主持模式 ---------------- */
-function taskCard(s) {
-  const a = AGENTS[s.agent] || { label: s.agent, color: "#7f8ba0" };
-  const stTxt = { wait: "等待", run: "进行中", done: "完成", failed: "失败" }[s.status] || s.status;
+/* ── 主持模式 ── */
+function taskCard(s, idx) {
+  const a = AGENTS[s.agent] || { label: s.agent, color: "#b0a89a" };
+  const stTxt = { wait: "等待", run: "进行中", done: "完成", failed: "失败" }[s.status]
+                || s.status;
   const el = document.createElement("div");
-  el.className = "task " + s.status + (s.status === "done" && s.text ? "" : "");
+  el.className = "task " + s.status;
   el.innerHTML = `<div class="th">
-      <span class="arrow">▶</span>
-      <span class="dot"></span>
-      <span class="who"><i style="background:${a.color}"></i>${esc(a.label)}</span>
-      <span class="dep">${s.id}${s.depends && s.depends.length ? " ← " + s.depends.join(",") : ""}</span>
-      <span class="st">${stTxt}${s.ms ? " · " + (s.ms / 1000).toFixed(1) + "s" : ""}</span>
+      <span class="no">${String(idx + 1).padStart(2, "0")}</span>
+      <span class="mid">
+        <span class="who">${esc(a.label)}</span>
+        <span class="dep">${esc(s.id)}${s.depends && s.depends.length
+          ? " ← " + esc(s.depends.join(" ")) : ""}</span>
+      </span>
+      <span class="right">
+        <span class="stt">${stTxt}${s.ms ? " " + (s.ms / 1000).toFixed(1) + "s" : ""}</span>
+        <span class="arrow">▶</span>
+      </span>
     </div>`;
   const tb = document.createElement("div");
   tb.className = "tb";
@@ -434,7 +576,7 @@ function taskCard(s) {
   out.className = "to";
   if (s.error) {
     out.textContent = "出错：" + s.error;
-    out.style.color = "#7d2a12";
+    out.style.color = "#75260f";
     out.style.whiteSpace = "pre-wrap";
   } else {
     out.innerHTML = renderMD(s.text || "");
@@ -449,28 +591,29 @@ function renderRun(run) {
   const keep = atBottom();
   logEl.innerHTML = "";
 
-  logEl.appendChild(bubble({ who: "我", text: run.question, t: run.started * 1000 }).wrap);
+  logEl.appendChild(bubble({ who: "我", text: run.question,
+                             t: (run.started || Date.now() / 1000) * 1000 }).wrap);
 
   if (run.reasoning) {
     const p = document.createElement("div");
     p.className = "plan";
-    p.innerHTML = `<b>怎么拆的</b><br>${esc(run.reasoning)}`;
+    p.innerHTML = `<b>怎么拆的</b>${esc(run.reasoning)}`;
     logEl.appendChild(p);
   }
 
   if (run.status === "planning") {
     const d = document.createElement("div");
     d.className = "day";
-    d.textContent = "主持人在想怎么拆…";
+    d.textContent = "主持人在想怎么拆";
     logEl.appendChild(d);
   }
 
-  (run.steps || []).forEach(s => logEl.appendChild(taskCard(s)));
+  (run.steps || []).forEach((s, i) => logEl.appendChild(taskCard(s, i)));
 
   if (run.status === "summarizing") {
     const d = document.createElement("div");
     d.className = "day";
-    d.textContent = "主持人在汇总…";
+    d.textContent = "主持人在汇总";
     logEl.appendChild(d);
   }
 
@@ -494,7 +637,7 @@ async function sendHost(text) {
   sendEl.disabled = true;
   const d0 = document.createElement("div");
   d0.className = "day";
-  d0.textContent = "主持人在想怎么拆…";
+  d0.textContent = "主持人在想怎么拆";
   logEl.appendChild(d0);
   toBottom();
 
@@ -525,8 +668,23 @@ async function sendHost(text) {
         sendEl.disabled = false;
         if (run.dir) tipEl.textContent = "文件都在这儿：" + run.dir;
       }
-    } catch (e) { /* 网络抖动，下一轮再来 */ }
+    } catch (e) { /* 下一轮再来 */ }
   }, 900);
+}
+
+async function loadExisting() {
+  const rid = new URLSearchParams(location.search).get("run");
+  if (!rid) return;
+  const r = await fetch("/api/run?id=" + rid);
+  const run = await r.json();
+  if (run.error) return;
+  MODE = "host";
+  document.querySelectorAll(".mtab").forEach(x =>
+    x.classList.toggle("on", x.dataset.m === "host"));
+  if (run.host) HOST = run.host;
+  renderWho();
+  renderRun(run);
+  if (run.dir) tipEl.textContent = "文件都在这儿：" + run.dir;
 }
 
 sendEl.onclick = send;
@@ -535,27 +693,10 @@ inputEl.addEventListener("keydown", e => {
 });
 inputEl.addEventListener("input", () => {
   inputEl.style.height = "auto";
-  inputEl.style.height = Math.min(inputEl.scrollHeight, 130) + "px";
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 132) + "px";
 });
 
-async function loadExisting() {
-  const rid = new URLSearchParams(location.search).get("run");
-  if (!rid) return false;
-  const r = await fetch("/api/run?id=" + rid);
-  const run = await r.json();
-  if (run.error) return false;
-  // 切到主持模式再画
-  MODE = "host";
-  document.querySelectorAll(".mtab").forEach(x =>
-    x.classList.toggle("on", x.dataset.m === "host"));
-  if (run.host) HOST = run.host;
-  renderWho();
-  renderRun(run);
-  if (run.dir) tipEl.textContent = "文件都在这儿：" + run.dir;
-  return true;
-}
-
-boot().then(() => loadExisting());
+boot().then(loadExisting);
 </script>
 </body>
 </html>
