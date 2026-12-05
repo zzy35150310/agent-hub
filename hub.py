@@ -596,6 +596,7 @@ def _orchestrate(run_id, question, host, members):
         # 主持人没按格式来：把它的话当最终答复
         _set(run_id, status="done", final=plan_raw["reply"],
              reasoning="（主持人直接回答，没有拆任务）")
+        _save_snapshot(run_id)
         return
 
     tasks = plan.get("tasks") or []
@@ -606,6 +607,7 @@ def _orchestrate(run_id, question, host, members):
     if not tasks:
         _set(run_id, status="done",
              final=(plan.get("reply") or plan_raw["reply"]).strip())
+        _save_snapshot(run_id)
         return
 
     # 建步骤
@@ -675,6 +677,7 @@ def _orchestrate(run_id, question, host, members):
                               f, ensure_ascii=False, indent=2)
             except Exception:
                 pass
+            _save_snapshot(run_id)
 
         # 同一个成员一轮只跑一个任务，其余留到下一轮
         seen_agents, batch = set(), []
@@ -705,6 +708,7 @@ def _orchestrate(run_id, question, host, members):
                            for r in ok)
         _set(run_id, status="done",
              final="（主持人汇总失败，下面是成员原始产出）\n\n" + body)
+        _save_snapshot(run_id)
         return
     try:
         with open(os.path.join(rundir, "FINAL.md"), "w", encoding="utf-8") as f:
@@ -712,6 +716,104 @@ def _orchestrate(run_id, question, host, members):
     except Exception:
         pass
     _set(run_id, status="done", final=final["reply"])
+    _save_snapshot(run_id)
+
+
+def _save_snapshot(run_id):
+    """把整份运行状态写盘 —— 重启后能原样恢复，不用去解析 markdown。"""
+    with RUNS_LOCK:
+        run = RUNS.get(run_id)
+        if not run or not run.get("dir"):
+            return
+        payload = json.loads(json.dumps(run))
+    try:
+        with open(os.path.join(payload["dir"], "run.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False)
+    except Exception:
+        pass
+
+
+def load_run_from_disk(rid):
+    """内存里没有就从磁盘恢复 —— 服务重启后历史任务还得能看。"""
+    if not rid or not re.fullmatch(r"[0-9a-f]{6,16}", rid):
+        return None
+    rundir = os.path.join(RUNS_DIR, rid)
+    if not os.path.isdir(rundir):
+        return None
+
+    snap_path = os.path.join(rundir, "run.json")
+    if os.path.exists(snap_path):
+        try:
+            with open(snap_path, "r", encoding="utf-8") as f:
+                snap = json.load(f)
+            snap["from_disk"] = True
+            snap["dir"] = rundir
+            return snap
+        except Exception:
+            pass
+
+    def read(name):
+        try:
+            with open(os.path.join(rundir, name), "r", encoding="utf-8") as f:
+                return f.read()
+        except Exception:
+            return ""
+
+    board = {}
+    try:
+        board = json.loads(read("board.json") or "{}")
+    except Exception:
+        pass
+
+    plan = {}
+    raw = read("plan.raw.txt")
+    if raw:
+        plan = _extract_json(raw) or {}
+
+    question = board.get("question") or ""
+    steps = []
+    for i, t in enumerate(board.get("tasks") or []):
+        tid = t.get("id") or f"t{i + 1}"
+        body = read(str(tid).upper() + ".md")
+        # md 里是「# t1 · 名字 / ## 任务 / ## 产出」，把产出切出来
+        text = ""
+        if "## 产出" in body:
+            text = body.split("## 产出", 1)[1].lstrip("\n")
+        taskdesc = ""
+        if "## 任务" in body:
+            taskdesc = body.split("## 任务", 1)[1].split("## 产出", 1)[0].strip()
+        steps.append({"id": tid, "agent": t.get("agent") or "",
+                      "task": taskdesc, "depends": [], "status": "done",
+                      "text": text, "ms": 0, "error": "",
+                      "file": str(tid).upper() + ".md"})
+    if not steps:
+        return None
+
+    # 依赖从原始计划里补回来
+    byid = {str(t.get("id")): t for t in (plan.get("tasks") or []) if t.get("id")}
+    for st in steps:
+        src = byid.get(st["id"]) or {}
+        st["depends"] = [str(d) for d in (src.get("depends") or [])
+                         if isinstance(src.get("depends"), list)] if src else []
+
+    hosts = {st["agent"] for st in steps}
+    host = ""
+    for k in ("claude", "codex", "opencode", "qwen"):
+        if k in hosts:
+            host = k
+            break
+    host = host or (steps[0]["agent"] if steps else "")
+
+    mtime = os.path.getmtime(os.path.join(rundir, "board.json")) if os.path.exists(
+        os.path.join(rundir, "board.json")) else os.path.getmtime(rundir)
+    return {
+        "id": rid, "question": question, "host": host,
+        "members": sorted(hosts), "status": "done", "steps": steps,
+        "final": read("FINAL.md"), "reasoning": plan.get("reasoning") or "",
+        "started": mtime, "updated": mtime, "error": "", "dir": rundir,
+        "from_disk": True,
+    }
 
 
 # ---------------------------------------------------------------- HTTP
@@ -765,6 +867,8 @@ class Handler(BaseHTTPRequestHandler):
                 run = RUNS.get(rid)
                 snap = json.loads(json.dumps(run)) if run else None
             if not snap:
+                snap = load_run_from_disk(rid)
+            if not snap:
                 self._json({"error": "没有这个任务"}, 404)
             else:
                 self._json(snap)
@@ -776,6 +880,20 @@ class Handler(BaseHTTPRequestHandler):
                           "status": r["status"],
                           "started": r["started"]}
                          for r in RUNS.values()]
+            known = {i["id"] for i in items}
+            try:
+                for name in os.listdir(RUNS_DIR):
+                    full = os.path.join(RUNS_DIR, name)
+                    if not os.path.isdir(full) or name in known:
+                        continue
+                    d = load_run_from_disk(name)
+                    if d:
+                        items.append({"id": d["id"],
+                                      "question": (d["question"] or "")[:80],
+                                      "status": d["status"],
+                                      "started": d["started"]})
+            except Exception:
+                pass
             items.sort(key=lambda x: -x["started"])
             self._json({"runs": items[:30]})
             return
