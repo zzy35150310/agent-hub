@@ -139,6 +139,13 @@ BUILTIN = {
         "cmd": ["openclaw", "run", "{prompt}"],
         "tags": ["通用"], "note": "OpenClaw",
     },
+    "autoglm": {
+        "label": "AutoGLM", "color": "#ff9ecf",
+        "cmd": ["autoglm", "run", "--task", "{prompt}",
+                "--auto-approve", "true", "--timeout", "600"],
+        "tags": ["浏览器", "会点网页"], "note": "豆包浏览器代理，能真的开网页干活",
+        "timeout": 660,
+    },
     "sgpt": {
         "label": "ShellGPT", "color": "#c0c0c0",
         "cmd": ["sgpt", "{prompt}"],
@@ -170,6 +177,7 @@ ALIASES = {
     "gemini": ["gemini", "gemini-cli"],
     "iflow": ["iflow", "iflow-cli"],
     "openclaw": ["openclaw", "claw"],
+    "autoglm": ["autoglm"],
     "aider": ["aider", "aider-chat"],
     "goose": ["goose"],
     "crush": ["crush"],

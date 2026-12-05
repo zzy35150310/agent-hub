@@ -85,6 +85,7 @@ python3 hub.py --init-config    # 生成自定义成员的配置模板
 | copilot | `copilot -p` |
 | aider | `aider --message --yes` |
 | crush / goose / amp / droid / iflow / openclaw | 各自的 run 模式 |
+| autoglm | `autoglm run --task`，豆包浏览器代理，能真的开网页干活 |
 | sgpt / tgpt / llm | 纯问答类 |
 
 **二进制名不同也能认出来**（`cursor` 和 `cursor-agent`、`claude` 和 `claude-code` 这类），别名表在 `ALIASES` 里。
@@ -193,6 +194,7 @@ Codex 需要 `-s workspace-write` 才能写文件（默认只读，那样文件�
 无流式       拿到整段才显示，不是一字一字蹦
 无持久会话   每次都是新进程，上下文靠 prompt 里带
 成员要登录     CodeBuddy、Qwen 没登录时会把错误如实显示出来
+AutoGLM      已接进来但没实测（它会开浏览器窗口，怕打断你干活）
 ```
 
 ---
