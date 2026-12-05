@@ -12,46 +12,95 @@
   body{background:#0d1017;color:#e8ecf5;display:flex;flex-direction:column;overflow:hidden;
     font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 
-  header{padding:12px 16px;display:flex;align-items:center;gap:12px;
+  header{padding:10px 14px;display:flex;align-items:center;gap:10px;flex:none;
     background:linear-gradient(170deg,#161b26,#10141d);border-bottom:1px solid #222836}
-  header .logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
-    background:linear-gradient(135deg,#5cffbe,#7ea6ff);color:#0d1017;font-weight:900;font-size:15px;flex:none}
-  header h1{font-size:15px;letter-spacing:1px}
-  header h1 small{display:block;font-size:10px;color:#6d7a90;font-weight:400;letter-spacing:0;margin-top:2px}
-  header .st{margin-left:auto;font-size:11px;color:#6d7a90}
+  header .logo{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#5cffbe,#7ea6ff);color:#0d1017;font-weight:900;font-size:14px;flex:none}
+  header h1{font-size:14px;letter-spacing:.5px}
+  header h1 small{display:block;font-size:10px;color:#6d7a90;font-weight:400;margin-top:1px}
+  header .st{margin-left:auto;font-size:11px;color:#6d7a90;text-align:right}
   header .st b{color:#5cffbe}
 
+  #modes{display:flex;gap:6px;padding:8px 14px;background:#0f131b;flex:none;
+    border-bottom:1px solid #1b2130}
+  .mtab{flex:1;padding:8px 0;text-align:center;border-radius:10px;font-size:12.5px;
+    border:1px solid #242c3c;color:#8b98ad;background:#151a24;cursor:pointer;transition:.12s}
+  .mtab.on{color:#0d1017;font-weight:800;background:linear-gradient(135deg,#5cffbe,#7ea6ff);
+    border-color:transparent}
+  .mtab:active{transform:scale(.97)}
+
   #who{display:flex;gap:7px;padding:10px 14px;overflow-x:auto;border-bottom:1px solid #1b2130;
-    background:#0f131b;flex:none}
+    background:#0f131b;flex:none;align-items:center}
   #who::-webkit-scrollbar{display:none}
   .chip{padding:6px 13px;border-radius:999px;font-size:12px;white-space:nowrap;cursor:pointer;
     border:1px solid #2a3244;color:#8b98ad;background:#151a24;transition:.12s;flex:none}
   .chip.on{color:#0d1017;font-weight:800;border-color:transparent}
   .chip:active{transform:scale(.95)}
   .chip.all{border-style:dashed}
+  .chip.host::after{content:"主持";margin-left:5px;font-size:9px;opacity:.65}
+  .who-lbl{font-size:11px;color:#5a657a;flex:none;padding-right:2px}
 
   #log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px}
+  /* flex 列会把子元素压扁，卡片只剩一条线 —— 全部禁止收缩 */
+  #log > *{flex:0 0 auto}
   .day{align-self:center;font-size:11px;color:#5a657a;background:#151a24;
-    padding:3px 12px;border-radius:999px}
+    padding:3px 12px;border-radius:999px;text-align:center;line-height:1.5}
 
-  .msg{display:flex;gap:10px;max-width:92%}
+  .msg{display:flex;gap:10px;max-width:94%}
   .msg.me{align-self:flex-end;flex-direction:row-reverse}
-  .av{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;
+  .av{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;
     font-size:12px;font-weight:900;color:#0d1017}
-  .body{min-width:0}
+  .body{min-width:0;flex:1}
   .meta{font-size:11px;color:#6d7a90;margin-bottom:4px;display:flex;gap:8px;align-items:center}
   .meta .tm{opacity:.6}
   .bubble{padding:11px 14px;border-radius:14px;font-size:14px;line-height:1.65;
-    background:#1a202c;white-space:pre-wrap;word-break:break-word;
-    border-bottom-left-radius:4px}
+    background:#1a202c;white-space:normal;word-break:break-word;border-bottom-left-radius:4px}
+  .msg.me .bubble,.bubble.err{white-space:pre-wrap}
   .msg.me .bubble{background:#1f3a33;border-bottom-left-radius:14px;border-bottom-right-radius:4px}
   .bubble.err{background:#3a2027;color:#ffb0b0}
   .bubble.think{color:#7f8ba0;font-style:italic}
+  .bubble.sum{background:#152a3a;border-left:3px solid #5cffbe}
   .bubble .dots::after{content:"…";animation:blink 1.2s infinite}
+  .bubble pre{background:#0e131b;border:1px solid #232c3c;border-radius:9px;
+    padding:9px 11px;margin:7px 0;overflow-x:auto;font-size:12.5px;line-height:1.5;
+    white-space:pre;font-family:ui-monospace,Menlo,monospace}
+  .bubble code{background:#0e131b;border-radius:4px;padding:1px 5px;font-size:12.5px;
+    font-family:ui-monospace,Menlo,monospace}
+  .bubble pre code{background:none;padding:0}
+  .bubble .h{display:block;color:#8fe9c6;font-weight:800;font-size:14px;margin:9px 0 3px}
+  .bubble b{color:#eef3fb}
+  .bubble table{border-collapse:collapse;margin:8px 0;font-size:12.5px;width:100%}
+  .bubble th,.bubble td{border:1px solid #2a3344;padding:5px 9px;text-align:left;
+    vertical-align:top}
+  .bubble th{background:#1b2430;color:#9ee9c9;font-weight:700}
+  .bubble tr:nth-child(even) td{background:#161d27}
   @keyframes blink{50%{opacity:.25}}
 
+  /* 主持模式 */
+  .plan{background:#12171f;border:1px solid #222b3a;border-radius:14px;padding:12px 14px;
+    font-size:12.5px;color:#9aa8bd;line-height:1.6}
+  .plan b{color:#5cffbe;font-weight:700}
+  .task{border:1px solid #222b3a;border-radius:12px;overflow:hidden;background:#12171f}
+  .task .th{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:12.5px;
+    cursor:pointer;user-select:none}
+  .task .th .dot{width:7px;height:7px;border-radius:50%;flex:none;background:#3a465e}
+  .task.wait .th .dot{background:#3a465e}
+  .task.run .th .dot{background:#ffd24a;animation:blink 1s infinite}
+  .task.done .th .dot{background:#5cffbe}
+  .task.failed .th .dot{background:#ff7a7a}
+  .task .th .who{font-weight:700}
+  .task .th .st{margin-left:auto;font-size:11px;color:#6d7a90}
+  .task .th .dep{font-size:10px;color:#5a657a}
+  .task .tb{padding:0 12px 11px;font-size:13px;line-height:1.65;color:#c3cfe0;
+    white-space:pre-wrap;word-break:break-word;display:none;max-height:420px;overflow:auto}
+  .task.open .tb{display:block}
+  .task .tb .tk{color:#7f8ba0;font-size:12px;margin-bottom:8px;padding-left:9px;
+    border-left:2px solid #2a3244}
+  .arrow{color:#4a5568;font-size:10px;transition:.15s}
+  .task.open .arrow{transform:rotate(90deg)}
+
   footer{padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#10141d;
-    border-top:1px solid #222836}
+    border-top:1px solid #222836;flex:none}
   .row1{display:flex;gap:9px;align-items:flex-end}
   #input{flex:1;padding:12px 14px;border-radius:14px;border:1px solid #2a3244;background:#151a24;
     color:#e8ecf5;font-size:14.5px;outline:none;resize:none;max-height:130px;
@@ -68,39 +117,81 @@
 <header>
   <div class="logo">H</div>
   <h1>Agent Hub<small>一个群聊，所有 AI</small></h1>
-  <div class="st">在线 <b id="cnt">0</b></div>
+  <div class="st">可用 <b id="cnt">0</b> 个</div>
 </header>
+
+<div id="modes">
+  <div class="mtab on" data-m="chat">群聊</div>
+  <div class="mtab" data-m="host">主持</div>
+</div>
 
 <div id="who"></div>
 <div id="log"></div>
 
 <footer>
   <div class="row1">
-    <textarea id="input" rows="1" placeholder="说点什么…选中上面的名字，或者点「所有人」一起问"></textarea>
+    <textarea id="input" rows="1" placeholder="说点什么…"></textarea>
     <button id="send">↑</button>
   </div>
-  <div class="tip">Enter 发送 · Shift+Enter 换行 · 提问会同时发给选中的每个 AI</div>
+  <div class="tip" id="tip">Enter 发送 · Shift+Enter 换行</div>
 </footer>
 
 <script>
-let AGENTS = {};        // key -> {label,color,note}
-let ONLINE = [];        // 可用的 key
-let PICKED = new Set(); // 当前选中
-let HIST = JSON.parse(localStorage.getItem("hub_hist_v1") || "[]");
+let AGENTS = {};
+let ONLINE = [];
+let PICKED = new Set();
+let MODE = "chat";        // chat | host
+let HOST = "";
+let HIST = JSON.parse(localStorage.getItem("hub_hist_v2") || "[]");
+let polling = null;
 
 const logEl = document.getElementById("log");
 const whoEl = document.getElementById("who");
 const inputEl = document.getElementById("input");
 const sendEl = document.getElementById("send");
+const tipEl = document.getElementById("tip");
 
-function esc(s) {
-  return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function renderMD(raw) {
+  let t = esc(raw);
+  const blocks = [];
+  // 先抽出代码块，避免里面的符号被当成 markdown
+  t = t.replace(/```[\w-]*\n?([\s\S]*?)```/g, (m, code) => {
+    blocks.push(code.replace(/\n$/, ""));
+    return "\u0000B" + (blocks.length - 1) + "\u0000";
+  });
+  t = t.replace(/^#{1,4}\s*(.+)$/gm, '<span class="h">$1</span>');
+  t = t.replace(/(<span class="h">[^<]*<\/span>)\n/g, "$1");
+  t = t.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
+  t = t.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  // 表格：连续的 | 行
+  const cell = r => r.trim().replace(/^\||\|$/g, "").split("|").map(x => x.trim());
+  const isRow = l => /^\s*\|.*\|\s*$/.test(l);
+  const isSep = l => /^\s*\|[\s:|-]+\|\s*$/.test(l);
+  const lines = t.split("\n"), out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (isRow(lines[i]) && i + 1 < lines.length && isSep(lines[i + 1])) {
+      const head = cell(lines[i]);
+      let j = i + 2; const rows = [];
+      while (j < lines.length && isRow(lines[j])) { rows.push(cell(lines[j])); j++; }
+      let html = '<table><thead><tr>' + head.map(h => '<th>' + h + '</th>').join("") + '</tr></thead><tbody>';
+      rows.forEach(r => {
+        html += '<tr>' + head.map((_, k) => '<td>' + (r[k] == null ? "" : r[k]) + '</td>').join("") + '</tr>';
+      });
+      out.push(html + '</tbody></table>'); i = j - 1;
+    } else out.push(lines[i]);
+  }
+  t = out.join("\n");
+  t = t.replace(/\n/g, "<br>");
+  t = t.replace(/\u0000B(\d+)\u0000/g,
+    (m, i) => '<pre><code>' + blocks[+i] + '</code></pre>');
+  return t;
 }
-function hhmm(ts) {
-  const d = new Date(ts);
-  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-}
+const hhmm = ts => { const d = new Date(ts);
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+const atBottom = () => logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 80;
+const toBottom = () => { logEl.scrollTop = logEl.scrollHeight; };
 
 async function boot() {
   const r = await fetch("/api/agents");
@@ -108,48 +199,54 @@ async function boot() {
   AGENTS = d.all;
   ONLINE = d.available;
   document.getElementById("cnt").textContent = ONLINE.length;
-  renderWho();
-  if (ONLINE.length) PICKED.add(ONLINE[0]);
+  if (ONLINE.length) { PICKED.add(ONLINE[0]); HOST = ONLINE[0]; }
   renderWho();
   renderLog();
 }
 
+/* ---------------- 成员条 ---------------- */
 function renderWho() {
   whoEl.innerHTML = "";
+  const lbl = document.createElement("div");
+  lbl.className = "who-lbl";
+  lbl.textContent = MODE === "host" ? "主持人" : "";
+  if (MODE === "host") whoEl.appendChild(lbl);
+
   ONLINE.forEach(k => {
     const a = AGENTS[k];
     const el = document.createElement("div");
-    el.className = "chip" + (PICKED.has(k) ? " on" : "");
+    el.className = "chip" + (MODE === "host" && HOST === k ? " on host" : "") +
+                   (MODE === "chat" && PICKED.has(k) ? " on" : "");
     el.textContent = a.label;
-    if (PICKED.has(k)) el.style.background = a.color;
+    if (el.classList.contains("on")) el.style.background = a.color;
     el.onclick = () => {
-      if (PICKED.has(k)) PICKED.delete(k); else PICKED.add(k);
+      if (MODE === "host") { HOST = k; }
+      else { PICKED.has(k) ? PICKED.delete(k) : PICKED.add(k); }
       renderWho();
     };
     whoEl.appendChild(el);
   });
-  const all = document.createElement("div");
-  all.className = "chip all" + (PICKED.size === ONLINE.length && ONLINE.length > 1 ? " on" : "");
-  all.textContent = "所有人";
-  if (all.classList.contains("on")) all.style.background = "#e8ecf5";
-  all.onclick = () => {
-    if (PICKED.size === ONLINE.length) PICKED.clear();
-    else ONLINE.forEach(k => PICKED.add(k));
-    renderWho();
-  };
-  whoEl.appendChild(all);
+
+  if (MODE === "chat") {
+    const all = document.createElement("div");
+    all.className = "chip all" + (PICKED.size === ONLINE.length && ONLINE.length > 1 ? " on" : "");
+    all.textContent = "所有人";
+    if (all.classList.contains("on")) all.style.background = "#e8ecf5";
+    all.onclick = () => {
+      if (PICKED.size === ONLINE.length) PICKED.clear();
+      else ONLINE.forEach(k => PICKED.add(k));
+      renderWho();
+    };
+    whoEl.appendChild(all);
+  }
 }
 
-function saveHist() {
-  if (HIST.length > 200) HIST = HIST.slice(-200);
-  localStorage.setItem("hub_hist_v1", JSON.stringify(HIST));
-}
-
+/* ---------------- 消息气泡 ---------------- */
 function bubble(msg) {
-  const wrap = document.createElement("div");
   const mine = msg.who === "我";
+  const wrap = document.createElement("div");
   wrap.className = "msg" + (mine ? " me" : "");
-  const a = AGENTS[msg.agent] || { label: msg.who, color: "#7f8ba0" };
+  const a = AGENTS[msg.agent] || { label: msg.who || "?", color: "#7f8ba0" };
   const av = document.createElement("div");
   av.className = "av";
   av.style.background = mine ? "#e8ecf5" : a.color;
@@ -160,12 +257,18 @@ function bubble(msg) {
   body.innerHTML = `<div class="meta"><b style="color:${mine ? "#e8ecf5" : a.color}">${esc(a.label || msg.who)}</b>
     <span class="tm">${hhmm(msg.t || Date.now())}${ms}</span></div>`;
   const b = document.createElement("div");
-  b.className = "bubble" + (msg.error ? " err" : "");
-  b.textContent = msg.error ? ("出错：" + msg.error) : msg.text;
+  b.className = "bubble" + (msg.error ? " err" : "") + (msg.sum ? " sum" : "");
+  if (msg.error) b.textContent = "出错：" + msg.error;
+  else if (mine) b.textContent = msg.text;
+  else b.innerHTML = renderMD(msg.text || "（没有返回内容）");
   body.appendChild(b);
-  wrap.appendChild(av);
-  wrap.appendChild(body);
+  wrap.appendChild(av); wrap.appendChild(body);
   return { wrap, b };
+}
+
+function saveHist() {
+  if (HIST.length > 200) HIST = HIST.slice(-200);
+  localStorage.setItem("hub_hist_v2", JSON.stringify(HIST));
 }
 
 function renderLog() {
@@ -173,57 +276,70 @@ function renderLog() {
   if (!HIST.length) {
     const d = document.createElement("div");
     d.className = "day";
-    d.textContent = "把问题发出去，每个 AI 各答一份";
+    d.textContent = MODE === "host"
+      ? "跟主持人说话，他自己决定派给谁、怎么拆"
+      : "把问题发出去，每个 AI 各答一份";
     logEl.appendChild(d);
     return;
   }
   HIST.forEach(m => logEl.appendChild(bubble(m).wrap));
-  logEl.scrollTop = logEl.scrollHeight;
+  toBottom();
 }
 
+/* ---------------- 模式切换 ---------------- */
+document.querySelectorAll(".mtab").forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll(".mtab").forEach(x => x.classList.remove("on"));
+    t.classList.add("on");
+    MODE = t.dataset.m;
+    renderWho();
+    renderLog();
+    inputEl.placeholder = MODE === "host"
+      ? "交代一件事，主持人拆开派给手下…"
+      : "选中上面的名字，或者点「所有人」一起问";
+    tipEl.textContent = MODE === "host"
+      ? "只有主持人跟你说话 · 他派活给手下 · 手下之间用文件交接"
+      : "Enter 发送 · Shift+Enter 换行";
+  };
+});
+
+/* ---------------- 发送 ---------------- */
 async function send() {
   const text = inputEl.value.trim();
-  if (!text || PICKED.size === 0) return;
+  if (!text) return;
+  if (MODE === "chat" && PICKED.size === 0) return;
   inputEl.value = "";
   inputEl.style.height = "auto";
 
   const userMsg = { who: "我", text, t: Date.now() };
   HIST.push(userMsg); saveHist();
   logEl.appendChild(bubble(userMsg).wrap);
-  logEl.scrollTop = logEl.scrollHeight;
+  toBottom();
+
+  if (MODE === "host") return sendHost(text);
 
   const targets = [...PICKED];
   const history = HIST.slice(-7, -1).map(m => ({ who: m.who, text: m.text }));
-
-  // 每个 agent 一个占位气泡，谁先回来谁先填
   const pending = targets.map(k => {
-    const a = AGENTS[k];
-    const holder = { who: a.label, agent: k, text: "", t: Date.now() };
-    const { wrap, b } = bubble({ ...holder, text: "思考中" });
+    const { wrap, b } = bubble({ who: AGENTS[k].label, agent: k, text: "" });
     b.classList.add("think");
     b.innerHTML = '<span class="dots">思考中</span>';
     logEl.appendChild(wrap);
     return { k, wrap, b };
   });
-  logEl.scrollTop = logEl.scrollHeight;
+  toBottom();
 
   await Promise.all(targets.map(async (k, i) => {
     const slot = pending[i];
     try {
       const r = await fetch("/api/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ agent: k, text, history }),
       });
       const d = await r.json();
       slot.b.classList.remove("think");
-      if (d.error) {
-        slot.b.classList.add("err");
-        slot.b.textContent = "出错：" + d.error;
-      } else {
-        slot.b.textContent = d.reply || "（它没有返回内容）";
-      }
-      // 更新耗时
+      if (d.error) { slot.b.classList.add("err"); slot.b.textContent = "出错：" + d.error; }
+      else { slot.b.textContent = d.reply || "（它没有返回内容）"; }
       const meta = slot.wrap.querySelector(".tm");
       if (meta && d.ms) meta.textContent = `${hhmm(Date.now())} · ${(d.ms / 1000).toFixed(1)}s`;
       HIST.push({ who: AGENTS[k].label, agent: k, text: d.reply || "",
@@ -235,7 +351,119 @@ async function send() {
       slot.b.textContent = "请求失败：" + e.message;
     }
   }));
-  logEl.scrollTop = logEl.scrollHeight;
+  toBottom();
+}
+
+/* ---------------- 主持模式 ---------------- */
+function taskCard(s) {
+  const a = AGENTS[s.agent] || { label: s.agent, color: "#7f8ba0" };
+  const stTxt = { wait: "等待", run: "进行中", done: "完成", failed: "失败" }[s.status] || s.status;
+  const el = document.createElement("div");
+  el.className = "task " + s.status + (s.status === "done" && s.text ? "" : "");
+  el.innerHTML = `<div class="th">
+      <span class="arrow">▶</span>
+      <span class="dot"></span>
+      <span class="who" style="color:${a.color}">${esc(a.label)}</span>
+      <span class="dep">${s.id}${s.depends && s.depends.length ? " ← " + s.depends.join(",") : ""}</span>
+      <span class="st">${stTxt}${s.ms ? " · " + (s.ms / 1000).toFixed(1) + "s" : ""}</span>
+    </div>`;
+  const tb = document.createElement("div");
+  tb.className = "tb";
+  const tk = document.createElement("div");
+  tk.className = "tk";
+  tk.textContent = s.task || "";
+  tb.appendChild(tk);
+  const out = document.createElement("div");
+  out.textContent = s.error ? ("出错：" + s.error) : (s.text || "");
+  out.style.color = s.error ? "#ffb0b0" : "#c3cfe0";
+  tb.appendChild(out);
+  el.appendChild(tb);
+  el.querySelector(".th").onclick = () => el.classList.toggle("open");
+  return el;
+}
+
+function renderRun(run) {
+  const keep = atBottom();
+  logEl.innerHTML = "";
+
+  logEl.appendChild(bubble({ who: "我", text: run.question, t: run.started * 1000 }).wrap);
+
+  if (run.reasoning) {
+    const p = document.createElement("div");
+    p.className = "plan";
+    p.innerHTML = `<b>怎么拆的</b><br>${esc(run.reasoning)}`;
+    logEl.appendChild(p);
+  }
+
+  if (run.status === "planning") {
+    const d = document.createElement("div");
+    d.className = "day";
+    d.textContent = "主持人在想怎么拆…";
+    logEl.appendChild(d);
+  }
+
+  (run.steps || []).forEach(s => logEl.appendChild(taskCard(s)));
+
+  if (run.status === "summarizing") {
+    const d = document.createElement("div");
+    d.className = "day";
+    d.textContent = "主持人在汇总…";
+    logEl.appendChild(d);
+  }
+
+  if (run.final) {
+    logEl.appendChild(bubble({
+      who: AGENTS[run.host] ? AGENTS[run.host].label : "主持人",
+      agent: run.host, text: run.final, sum: true,
+    }).wrap);
+    HIST.push({ who: AGENTS[run.host] ? AGENTS[run.host].label : "主持人",
+                agent: run.host, text: run.final, sum: true, t: Date.now() });
+    saveHist();
+  }
+  if (run.error) {
+    logEl.appendChild(bubble({ who: "系统", agent: run.host,
+      text: "出错：" + run.error, error: true }).wrap);
+  }
+  if (keep || run.status !== "done") toBottom();
+}
+
+async function sendHost(text) {
+  sendEl.disabled = true;
+  const d0 = document.createElement("div");
+  d0.className = "day";
+  d0.textContent = "主持人在想怎么拆…";
+  logEl.appendChild(d0);
+  toBottom();
+
+  let rid;
+  try {
+    const r = await fetch("/api/orchestrate", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, host: HOST, members: ONLINE }),
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    rid = d.run;
+  } catch (e) {
+    sendEl.disabled = false;
+    d0.textContent = "没启动起来：" + e.message;
+    return;
+  }
+
+  if (polling) clearInterval(polling);
+  polling = setInterval(async () => {
+    try {
+      const r = await fetch("/api/run?id=" + rid);
+      const run = await r.json();
+      if (run.error) return;
+      renderRun(run);
+      if (["done", "failed"].includes(run.status)) {
+        clearInterval(polling); polling = null;
+        sendEl.disabled = false;
+        if (run.dir) tipEl.textContent = "文件都在这儿：" + run.dir;
+      }
+    } catch (e) { /* 网络抖动，下一轮再来 */ }
+  }, 900);
 }
 
 sendEl.onclick = send;
@@ -247,7 +475,24 @@ inputEl.addEventListener("input", () => {
   inputEl.style.height = Math.min(inputEl.scrollHeight, 130) + "px";
 });
 
-boot();
+async function loadExisting() {
+  const rid = new URLSearchParams(location.search).get("run");
+  if (!rid) return false;
+  const r = await fetch("/api/run?id=" + rid);
+  const run = await r.json();
+  if (run.error) return false;
+  // 切到主持模式再画
+  MODE = "host";
+  document.querySelectorAll(".mtab").forEach(x =>
+    x.classList.toggle("on", x.dataset.m === "host"));
+  if (run.host) HOST = run.host;
+  renderWho();
+  renderRun(run);
+  if (run.dir) tipEl.textContent = "文件都在这儿：" + run.dir;
+  return true;
+}
+
+boot().then(() => loadExisting());
 </script>
 </body>
 </html>
